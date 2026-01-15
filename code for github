@@ -1,0 +1,153 @@
+(В виде "****" спрятан токен и юзернеймы тг)
+
+import telebot
+from telebot import types
+
+TOKEN = '****'
+bot = telebot.TeleBot(TOKEN)
+
+tasks = {
+    "Генерация изображений": (
+        "• <b>Midjourney</b>: Один из лидеров в генерации изображений.\n"
+        "  Ссылка: https://www.midjourney.com\n"
+        "  <i>Примечание: доступ через Discord. Могут быть ограничения в РФ.</i>\n\n"
+        "• <b>Kandinsky</b> (FusionBrain): Мощный российский аналог от Сбера.\n"
+        "  Ссылка: https://www.kandinsky.ai\n"
+        "  <i>Стабильно работает в РФ.</i>\n\n"
+        "• <b>Stable Diffusion Online</b>: Бесплатный и открытый вариант.\n"
+        "  Ссылка: https://stablediffusionweb.com"
+    ),
+    "Генерация музыки и голоса": (
+        "• <b>Suno AI</b>: Создание музыки и песен по описанию.\n"
+        "  Ссылка: https://suno.com\n"
+        "  <i>Могут быть ограничения.</i>\n\n"
+        "• <b>Riffusion/Producer.ai</b>: Альтернатива для генерации музыки.\n"
+        "  Ссылка: https://www.riffusion.com\n\n"
+        "• <b>Яндекс Cloud SpeechKit</b>: Синтез русской речи высокого качества.\n"
+        "  Ссылка: https://cloud.yandex.ru/services/speechkit"
+    ),
+    "Генерация текста": (
+        "• <b>ChatGPT (OpenAI)</b>: Самый популярный диалоговый ИИ.\n"
+        "  Ссылка: https://chat.openai.com\n"
+        "  <i>Основной сервис. Проверяйте доступность.</i>\n\n"
+        "• <b>YandexGPT (Яндекс)</b>: Полноценный российский аналог.\n"
+        "  Ссылка: https://yandex.ru/gpt\n"
+        "  <i>Работает без ограничений.</i>\n\n"
+        "• <b>GigaChat (Сбер)</b>: Еще одна мощная отечественная модель.\n"
+        "  Ссылка: https://gigachat.dev"
+    ),
+    "Видеогенерация и анимация": (
+        "• <b>Runway ML</b>: Лидер в генерации и редактировании видео.\n"
+        "  Ссылка: https://runwayml.com\n\n"
+        "• <b>Pika Labs</b>: Простой и эффективный инструмент.\n"
+        "  Ссылка: https://www.pika.art\n\n"
+        "• <b>Kaiber</b>: Альтернатива для создания анимированных клипов.\n"
+        "  Ссылка: https://www.kaiber.ai"
+    ),
+    "Обработка естественного языка (NLP)": (
+        "• <b>DeepL Переводчик</b>: Лучший на рынке машинный перевод.\n"
+        "  Ссылка: https://www.deepl.com/translator\n\n"
+        "• <b>Яндекс Переводчик</b>: Лучший вариант для русского языка.\n"
+        "  Ссылка: https://translate.yandex.ru\n\n"
+        "• <b>Promt Переводчик</b>: Российский профессиональный инструмент.\n"
+        "  Ссылка: https://www.promt.com"
+    ),
+    "Программирование и код": (
+        "• <b>GitHub Copilot</b>: Ассистент для программирования.\n"
+        "  Официальная страница: https://github.com/features/copilot\n\n"
+        "• <b>Cursor</b>: Редактор кода со встроенным ИИ.\n"
+        "  Ссылка: https://www.cursor.so\n\n"
+        "• <b>Blackbox AI</b>: ИИ для вопросов по коду и поиска сниппетов.\n"
+        "  Ссылка: https://www.blackbox.ai"
+    ),
+    "Обработка документов и PDF": (
+        "• <b>ChatDOC</b>: Загрузка и обсуждение документов с ИИ.\n"
+        "  Ссылка: https://chatdoc.com\n\n"
+        "• <b>AskYourPDF</b>: Специализированный ИИ для PDF.\n"
+        "  Ссылка: https://askyourpdf.com"
+    )
+}
+
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    buttons = [types.KeyboardButton(task) for task in tasks.keys()]
+
+    for i in range(0, len(buttons), 2):
+        row = buttons[i:i + 2]
+        markup.row(*row)
+
+    markup.row(types.KeyboardButton("Помощь / Справка"))
+    markup.row(types.KeyboardButton("Нашли ошибку?"))
+
+    bot.send_message(message.chat.id,
+                     "Добро пожаловать в бот-помощник по выбору нейросетей!\n\n"
+                     "Выберите категорию задачи, для которой вам нужна нейросеть:",
+                     reply_markup=markup)
+
+
+@bot.message_handler(commands=['help'])
+def help_command(message):
+    help_text = (
+        "<b>Справка по использованию бота:</b>\n\n"
+        "1. Выберите категорию задачи из предложенных кнопок\n"
+        "2. Бот предложит лучшие нейросети для решения этой задачи\n"
+        "3. В рекомендациях указаны как международные, так и российские аналоги\n"
+        "4. Для зарубежных сервисов отмечена возможная недоступность в РФ\n\n"
+        "Для возврата к меню используйте кнопки\n"
+        "Для справки: /help или кнопка 'Помощь'\n"
+        "Для сообщения об ошибке: кнопка 'Нашли ошибку?'"
+    )
+    bot.send_message(message.chat.id, help_text, parse_mode='HTML')
+
+
+@bot.message_handler(func=lambda message: message.text == "Помощь / Справка")
+def help_button(message):
+    help_command(message)
+
+
+@bot.message_handler(func=lambda message: message.text == "Нашли ошибку?")
+def report_error(message):
+    error_text = (
+        "Сообщение об ошибке\n\n"
+        "Спасибо, что помогаете нам улучшать бота! \n\n"
+        "Если вы обнаружили ошибку, неработающую ссылку, неточность в описании нейросетей "
+        "или любую другую проблему, пожалуйста, сообщите об этом разработчикам.\n\n"
+        "Будем очень благодарны, если вы пришлете:\n"
+        "• Скриншот с ошибкой\n"
+        "• Описание проблемы\n"
+        "• Шаги для воспроизведения ошибки\n\n"
+        "Связь с разработчиками:\n"
+        "• @****\n"
+        "• @****\n\n"
+        "Мы оперативно рассмотрим ваше сообщение и исправим проблему в ближайшем обновлении!"
+    )
+    bot.send_message(message.chat.id, error_text)
+
+
+@bot.message_handler(func=lambda message: message.text in tasks)
+def handle_task(message):
+    task = message.text
+    recommendation = tasks[task]
+
+    response = f"<b>Задача:</b> {task}\n\n"
+    response += "<b>Рекомендованные нейросети:</b>\n"
+    response += recommendation
+    response += "\n\n<b>Важно:</b> Некоторые зарубежные нейросети могут быть недоступны или ограничены на территории РФ. Всегда проверяйте работоспособность ссылки."
+
+    bot.send_message(message.chat.id, response, parse_mode='HTML', disable_web_page_preview=False)
+
+
+@bot.message_handler(func=lambda message: True)
+def unknown(message):
+    if message.text not in tasks and message.text not in ["Помощь / Справка", "Нашли ошибку?"]:
+        bot.send_message(message.chat.id,
+                         "Неизвестная задача. Пожалуйста, выберите вариант из меню ниже.\n"
+                         "Для справки нажмите 'Помощь / Справка' или введите /help\n"
+                         "Для сообщения об ошибке нажмите 'Нашли ошибку?'")
+
+
+if __name__ == '__main__':
+    print("Бот запущен...")
+    bot.polling(non_stop=True)
